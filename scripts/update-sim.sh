@@ -37,6 +37,8 @@ update_failed() {
 
 metadata=$(curl -fsSL "https://api.github.com/repos/$SIM_REPO/releases/latest") || update_failed "cannot fetch latest release; it may not be published yet"
 remote_version=$(printf '%s' "$metadata" | jq -er '.tag_name | select(type == "string" and length > 0)') || update_failed "invalid release tag"
+available_assets=$(printf '%s' "$metadata" | jq -r '[.assets[]? | .name | select(type == "string")] | if length == 0 then "(none)" else join(", ") end')
+echo "$WOWSIM_FLAVOR: checking $SIM_REPO release $remote_version for $SIM_ARCHIVE; available binaries: $available_assets"
 asset_url=$(printf '%s' "$metadata" | jq -er --arg name "$SIM_ARCHIVE" '[.assets[]? | select(.name == $name) | .browser_download_url | select(type == "string" and startswith("https://"))][0] // empty') || update_failed "release has no matching download"
 current_version=$(cat "$SIM_INSTALL_DIR/current_version.txt" 2>/dev/null || true)
 

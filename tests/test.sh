@@ -54,7 +54,7 @@ case "$1" in
         if [ "${MOCK_DOCKER_MODE:-ok}" = exited ]; then echo exited
         else echo running; fi ;;
     exec) [ "${MOCK_DOCKER_MODE:-ok}" != timeout ] ;;
-    logs) echo 'forever: cannot fetch latest release (expected wowsimforever-amd64-linux.zip)' ;;
+    logs) echo 'forever: cannot fetch latest release (expected wowsimforever_linux_amd64.zip)' ;;
 esac
 EOF
 cat > "$tmp/bin/crond" <<'EOF'
@@ -73,12 +73,15 @@ import pathlib, sys, zipfile
 root = pathlib.Path(sys.argv[1])
 for flavor in ['forever', 'mop', 'cata', 'wotlk', 'classic', 'sod', 'tbc']:
     name = f'wowsim{flavor}-amd64-linux'
-    with zipfile.ZipFile(root / f'{name}.zip', 'w') as archive:
+    if flavor == 'forever':
+        name = 'wowsimforever'
+    archive_name = 'wowsimforever_linux_amd64.zip' if flavor == 'forever' else f'{name}.zip'
+    with zipfile.ZipFile(root / archive_name, 'w') as archive:
         archive.writestr(name, '#!/usr/bin/python3\nimport time\ntime.sleep(3600)\n')
 with zipfile.ZipFile(root / 'wrong.zip', 'w') as archive:
     archive.writestr('wrong-executable', 'wrong')
 with zipfile.ZipFile(root / 'broken.zip', 'w') as archive:
-    archive.writestr('wowsimforever-amd64-linux', '#!/bin/sh\nexit 1\n')
+    archive.writestr('wowsimforever', '#!/bin/sh\nexit 1\n')
 PY
 
 . "$repo/scripts/flavor.sh"
@@ -123,7 +126,12 @@ for flavor in forever mop cata wotlk classic sod tbc tbc-new; do
     [ "$SIM_REPO" = "wowsims/$flavor" ]
     expected=$flavor
     [ "$flavor" != tbc-new ] || expected=tbc
-    [ "$SIM_BINARY" = "wowsim$expected-amd64-linux" ]
+    expected_binary="wowsim$expected-amd64-linux"
+    [ "$flavor" != forever ] || expected_binary=wowsimforever
+    [ "$SIM_BINARY" = "$expected_binary" ]
+    expected_archive="$expected_binary.zip"
+    [ "$flavor" != forever ] || expected_archive=wowsimforever_linux_amd64.zip
+    [ "$SIM_ARCHIVE" = "$expected_archive" ]
     ash "$tmp/runtime/healthcheck.sh"
     tail -1 "$tmp/curl.log" | grep -q "http://localhost:3333/$expected/"
     ash "$tmp/runtime/update-sim.sh" "$SIM_ROOT" > "$tmp/output" 2>&1

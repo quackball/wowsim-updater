@@ -12,6 +12,10 @@ resolve_flavor() {
             SIM_PREFIX=$binary_prefix
             SIM_BINARY="$SIM_PREFIX-amd64-linux"
             SIM_ARCHIVE="$SIM_BINARY.zip"
+            if [ "$flavor" = forever ]; then
+                SIM_BINARY="$SIM_PREFIX"
+                SIM_ARCHIVE="${SIM_PREFIX}_linux_amd64.zip"
+            fi
             export WOWSIM_FLAVOR
             return 0
         fi

@@ -30,7 +30,7 @@ function global:docker {
             elseif ($commandArguments[-1] -eq './version.sh') { 'mop: v1' }
             elseif ($commandArguments[-1] -eq '-l') { 'interactive shell' }
         }
-        'logs' { 'forever: cannot fetch latest release; expected wowsimforever-amd64-linux.zip' }
+        'logs' { 'forever: cannot fetch latest release; expected wowsimforever_linux_amd64.zip' }
         'build' { if ($mode -eq 'build-failure') { $global:LASTEXITCODE = 23 } }
         'stop' { if ($mode -eq 'stop-failure') { $global:LASTEXITCODE = 24 } }
         'rm' { if ($mode -eq 'remove-failure') { $global:LASTEXITCODE = 25 } }

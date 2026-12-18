@@ -71,7 +71,8 @@ Supported flavors: `forever` (default), `mop`, `cata`, `wotlk`, `classic`,
 `sod`, `tbc` (legacy 2021 simulator), and `tbc-new` (TBC Anniversary).
 Each uses the matching repository under `github.com/wowsims`.
 TBC and TBC Anniversary both publish `wowsimtbc-amd64-linux.zip`;
-the other flavors use `wowsim<flavor>-amd64-linux.zip`.
+Forever publishes `wowsimforever_linux_amd64.zip`;
+the remaining flavors use `wowsim<flavor>-amd64-linux.zip`.
 
 The startup argument overrides `WOWSIM_FLAVOR`, which overrides the Forever
 default. For example, `WOWSIM_FLAVOR=cata bash run.sh` selects Cataclysm.
@@ -99,9 +100,9 @@ reports both the active flavor and version. Containers remain disposable:
 `stop.sh` or switching flavors removes their downloaded binaries and version
 state. Stopping a container directly with Docker retains it until removed.
 
-Forever is expected to publish `wowsimforever-amd64-linux.zip`, containing
-`wowsimforever-amd64-linux`. Until that release exists, startup reports the
-missing release or asset and exits. No source build is performed.
+Forever uses `wowsimforever_linux_amd64.zip`, containing
+`wowsimforever`. Missing releases or assets cause initial startup
+to fail. No source build is performed.
 Failed update downloads preserve the installed simulator; executables that
 exit during startup are rolled back to the previous installation.
 
